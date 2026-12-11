@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HUMIQ</title>
+<meta name="theme-color" content="#0F2A4A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bar:#0F2A4A;--lo:#A5BCD6;--bg:#F8F8F3;--card:#fff;--ink:#0F172A;--mut:#64748B;--line:#E5E7EB;--ok:#16A34A;--warn:#CA8A04;--bad:#DC2626;--blue:#2563EB;--grn:#16A34A}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 'IBM Plex Sans Arabic',system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid #CBD5E1;border-radius:10px;background:#fff;font-size:16px}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px;font-weight:500}
+a{color:inherit}
+.btn{border:0;border-radius:10px;padding:10px 16px;min-height:44px;font-weight:600;cursor:pointer;background:var(--bar);color:#fff;white-space:nowrap}
+.btn.lo{background:var(--lo);color:var(--bar)}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.ok{background:var(--ok)}.btn.bad{background:#fff;color:var(--bad);border:1px solid #FCA5A5}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:default}
+.hide{display:none!important}
+.mut{color:var(--mut)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ===== شاشة الدخول ===== -->
+<style>
+#auth{min-height:100vh;display:grid;grid-template-rows:auto 1fr}
+#auth .hero{background:var(--bar);color:#fff;padding:48px 20px 90px;text-align:center}
+#auth .hero p{margin:10px 0 0;color:var(--lo)}
+#auth .box{background:#fff;max-width:420px;width:calc(100% - 32px);margin:-60px auto 40px;border-radius:18px;padding:22px;box-shadow:0 10px 40px #0f2a4a22;align-self:start}
+.tabs{display:flex;gap:6px;background:#F1F5F9;padding:4px;border-radius:12px}
+.tabs button{flex:1;border:0;background:none;padding:10px;border-radius:9px;font-weight:600;cursor:pointer;color:var(--mut)}
+.tabs button.on{background:#fff;color:var(--bar);box-shadow:0 1px 3px #0002}
+.msg{margin-top:12px;font-size:14px;padding:10px 12px;border-radius:10px;background:#FEF2F2;color:var(--bad)}
+.lnk{display:block;margin:14px auto 0;background:none;border:0;color:var(--blue);font-weight:600;cursor:pointer;padding:8px;min-height:40px}
+.msg.good{background:#F0FDF4;color:var(--ok)}
+.wm{display:inline-flex;align-items:center;gap:2px;font:800 30px/1 Inter,sans-serif;letter-spacing:.5px;direction:ltr}
+.wm svg{width:34px;height:34px}
+</style>
+<section id="auth" class="hide">
+  <div class="hero">
+    <div class="wm"><svg viewBox="0 0 64 64"><rect x="8" y="8" width="11" height="48" rx="5.5" fill="#A5BCD6"/><rect x="45" y="8" width="11" height="48" rx="5.5" fill="#A5BCD6"/><polyline points="13,44 26,33 34,38 50,20" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="20" r="5" fill="#fff"/></svg>UMIQ</div>
+    <p>ذكاء بشري… أعلى</p>
+  </div>
+  <div class="box">
+    <div class="tabs"><button id="tIn" class="on" type="button">تسجيل الدخول</button><button id="tUp" type="button">حساب جديد</button></div>
+    <form id="fAuth" novalidate>
+      <div id="nameRow" class="hide"><label for="aName">الاسم</label><input id="aName" autocomplete="name"></div>
+      <label for="aEmail">الإيميل</label><input id="aEmail" type="email" autocomplete="email" dir="ltr" required>
+      <label for="aPass">كلمة المرور</label><input id="aPass" type="password" autocomplete="current-password" dir="ltr" required minlength="6">
+      <button class="btn" id="aGo" style="width:100%;margin-top:18px">دخول</button>
+      <button type="button" class="lnk" id="forgot">نسيت كلمة المرور؟</button>
+      <div id="aMsg" class="msg hide"></div>
+    </form>
+  </div>
+</section>
+
+<!-- ===== إنشاء الشركة ===== -->
+<section id="setup" class="hide">
+  <div class="hero" style="background:var(--bar);color:#fff;padding:40px 20px 80px;text-align:center"><h1 style="margin:0;font-size:28px">أهلاً بك في HUMIQ</h1><p style="color:var(--lo);margin:8px 0 0">خطوة وحدة: سجّل اسم شركتك</p></div>
+  <form id="fCo" class="box" style="background:#fff;max-width:420px;width:calc(100% - 32px);margin:-50px auto 40px;border-radius:18px;padding:22px;box-shadow:0 10px 40px #0f2a4a22">
+    <label for="cAr">اسم الشركة بالعربي</label><input id="cAr" required>
+    <label for="cEn">اسم الشركة بالإنجليزي (اختياري)</label><input id="cEn" dir="ltr">
+    <button class="btn" style="width:100%;margin-top:18px">إنشاء الشركة</button>
+    <p class="mut" style="font-size:13px;margin:12px 0 0">بتكون أنت مدير الموارد البشرية للشركة، ونجهّز لك أنواع الإجازات حسب نظام العمل.</p>
+    <div id="cMsg" class="msg hide"></div>
+    <button type="button" class="btn ghost sm" id="out2" style="margin-top:12px">تسجيل خروج</button>
+  </form>
+</section>
+
+<!-- ===== التطبيق ===== -->
+<style>
+header{background:var(--bar);color:#fff;position:sticky;top:0;z-index:20}
+.tb{max-width:1240px;margin:auto;display:flex;align-items:center;gap:12px;padding:10px 16px}
+.tb .wm{font-size:20px}.tb .wm svg{width:24px;height:24px}
+.tb .co{font-size:13px;color:var(--lo);border-inline-start:1px solid #ffffff33;padding-inline-start:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb .sp{flex:1}
+.today{text-align:center;font-size:12px;line-height:1.3}.today b{display:block;font-size:13px}.today span{color:var(--lo)}
+.who{font-size:13px;text-align:end;line-height:1.3}.who span{display:block;color:var(--lo);font-size:11px}
+nav{max-width:1240px;margin:auto;display:flex;gap:4px;padding:0 12px;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;text-decoration:none;padding:10px 14px;color:#CBD5E1;font-weight:600;border-bottom:3px solid transparent}
+nav a.on{color:#fff;border-color:var(--lo)}
+main{max-width:1240px;margin:auto;padding:20px 16px 80px}
+h1.pg{font-size:26px;margin:4px 0 2px;line-height:1.2}
+.sub{color:var(--mut);margin:0 0 18px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px}
+.kpi b{display:block;font:800 30px/1.1 Inter,sans-serif;margin-top:4px}
+.kpi small{color:var(--mut)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px}
+.card h2{font-size:17px;margin:0 0 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:start;color:var(--mut);font-weight:500;font-size:12px;padding:8px;border-bottom:1px solid var(--line)}
+td{padding:10px 8px;border-bottom:1px solid #F1F5F9;vertical-align:middle}
+tr.click{cursor:pointer}tr.click:hover td{background:#F8FAFC}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600;background:#F1F5F9;color:var(--mut);white-space:nowrap}
+.pill.ok{background:#DCFCE7;color:#166534}.pill.warn{background:#FEF9C3;color:#854D0E}.pill.bad{background:#FEE2E2;color:#991B1B}.pill.blue{background:#DBEAFE;color:#1E40AF}
+.bar{height:10px;background:#EEF2F7;border-radius:99px;position:relative;overflow:hidden}
+.bar i{position:absolute;inset-block:0;inset-inline-start:0;border-radius:99px}
+.bar u{position:absolute;inset-block:-3px;width:2px;background:var(--ink)}
+.tw{display:grid;gap:14px}
+.tw .it{display:grid;gap:6px}
+.tw .h{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.empty{text-align:center;padding:36px 16px;color:var(--mut)}
+.empty b{display:block;color:var(--ink);font-size:17px;margin-bottom:6px}
+.chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px}
+.chips button{flex:none;border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 14px;cursor:pointer;font-size:13px;min-height:36px}
+.chips button.on{background:var(--bar);color:#fff;border-color:var(--bar)}
+.f2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+#modal{position:fixed;inset:0;background:#0F172A88;display:grid;place-items:center;z-index:50;padding:16px}
+#modal .in{background:#fff;border-radius:18px;width:100%;max-width:620px;max-height:calc(100vh - 32px);overflow:auto;padding:20px}
+#modal h3{margin:0 0 4px;font-size:19px}
+.foot{display:flex;gap:8px;justify-content:flex-start;margin-top:18px;flex-wrap:wrap}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;z-index:60;font-size:14px;max-width:calc(100% - 32px)}
+.loading{padding:40px;text-align:center;color:var(--mut)}
+.sec{border-top:1px solid var(--line);margin-top:18px;padding-top:6px}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.today{display:none}}
+@media(max-width:600px){.tb .co,.who{display:none}.f2{grid-template-columns:minmax(0,1fr)}h1.pg{font-size:22px}
+ .stack thead{display:none}.stack tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mut);font-size:12px}.stack td:empty{display:none}}
+</style>
+<div id="app" class="hide">
+  <header>
+    <div class="tb">
+      <a class="wm" href="#home" aria-label="HUMIQ الرئيسية" style="text-decoration:none;color:#fff"><svg viewBox="0 0 64 64"><rect x="8" y="8" width="11" height="48" rx="5.5" fill="#A5BCD6"/><rect x="45" y="8" width="11" height="48" rx="5.5" fill="#A5BCD6"/><polyline points="13,44 26,33 34,38 50,20" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="20" r="5" fill="#fff"/></svg>UMIQ</a>
+      <div class="co" id="coName"></div>
+      <div class="sp"></div>
+      <div class="today" id="today"></div>
+      <div class="who" id="who"></div>
+      <button class="btn sm lo" id="out" type="button">خروج</button>
+    </div>
+    <nav id="nav"></nav>
+  </header>
+  <main id="view"><div class="loading">جاري التحميل…</div></main>
+</div>
+<div id="modal" class="hide"><div class="in" id="mIn"></div></div>
+<div id="toast" class="hide"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.10/dist/umd/supabase.min.js"></script>
+<script>
+new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});
+{
+/* ===== الإعدادات ===== */
+const SB_URL='https://cvpskzxjxoybndthpnap.supabase.co';
+const SB_KEY='sb_publishable_ddaCPreYMlRIBL1xWvb7hQ_z8UcN78d';
+const sb=supabase.createClient(SB_URL,SB_KEY);
+
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>iso(new Date());
+const pDate=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
+const fD=s=>s?new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn',{day:'numeric',month:'short',year:'numeric'}).format(pDate(s)):'—';
+const HJ=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long',year:'numeric'});
+const GR=new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn',{weekday:'long',day:'numeric',month:'long'});
+const num=n=>new Intl.NumberFormat('en-US').format(n??0);
+const STATUS=['على رأس العمل','فترة تجربة','في إجازة','منتهي الخدمة'];
+const LS={pending:['معلّقة','warn'],approved:['معتمدة','ok'],rejected:['مرفوضة','bad'],cancelled:['ملغاة','']};
+const ROLE={hr_admin:'مدير موارد بشرية',manager:'مدير',employee:'موظف'};
+const isSaudi=n=>/^سعودي(ة)?$/.test(String(n||'').trim());
+
+let user=null,me=null,co=null,types=[],rules=[],emps=[],leaves=[],bal=[],saud=[],lf='pending';
+
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.remove('hide');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.add('hide'),3200)}
+function arErr(e){const m=(e&&e.message)||String(e);
+  if(/Invalid login/i.test(m))return'الإيميل أو كلمة المرور غير صحيحة. إذا نسيتها اضغط "نسيت كلمة المرور" تحت';
+  if(/already registered/i.test(m))return'هذا الإيميل مسجّل من قبل، سجّل دخول';
+  if(/at least 6/i.test(m))return'كلمة المرور لازم تكون 6 أحرف أو أكثر';
+  if(/Email not confirmed/i.test(m))return'لازم تأكد إيميلك أولاً من الرسالة اللي وصلتك';
+  if(/valid email|invalid format/i.test(m))return'اكتب إيميل صحيح';
+  if(/Failed to fetch|NetworkError/i.test(m))return'ما قدرنا نتصل بالخادم، تأكد من الإنترنت';
+  if(/rate limit/i.test(m))return'محاولات كثيرة، انتظر شوي وجرّب';
+  return m}
+function show(id){for(const s of ['auth','setup','app'])$('#'+s).classList.toggle('hide',s!==id)}
+
+/* ===== الدخول والتسجيل ===== */
+let mode='in';
+function setMode(m){mode=m;$('#tIn').classList.toggle('on',m==='in');$('#tUp').classList.toggle('on',m==='up');$('#nameRow').classList.toggle('hide',m==='in');$('#aGo').textContent=m==='in'?'دخول':'إنشاء الحساب';$('#aPass').autocomplete=m==='in'?'current-password':'new-password';$('#forgot').classList.toggle('hide',m!=='in');$('#aMsg').classList.add('hide')}
+$('#tIn').onclick=()=>setMode('in');$('#tUp').onclick=()=>setMode('up');
+function aMsg(t,good){const e=$('#aMsg');e.textContent=t;e.className='msg'+(good?' good':'')}
+$('#fAuth').onsubmit=async ev=>{ev.preventDefault();const email=$('#aEmail').value.trim(),password=$('#aPass').value,b=$('#aGo');
+  if(!email||password.length<6)return aMsg('اكتب الإيميل وكلمة مرور 6 أحرف أو أكثر');
+  b.disabled=true;
+  try{
+    if(mode==='in'){const {error}=await sb.auth.signInWithPassword({email,password});if(error)throw error}
+    else{const {data,error}=await sb.auth.signUp({email,password,options:{data:{full_name:$('#aName').value.trim()||email}}});if(error)throw error;
+      if(!data.session){aMsg('انشأنا حسابك. افتح الإيميل واضغط رابط التأكيد، وبعدها سجّل دخول.',true);setMode('in');b.disabled=false;return}}
+  }catch(e){aMsg(arErr(e))}
+  b.disabled=false};
+$('#forgot').onclick=async()=>{const email=$('#aEmail').value.trim();
+  if(!email)return aMsg('اكتب إيميلك في خانة الإيميل فوق، وبعدها اضغط "نسيت كلمة المرور" مرة ثانية');
+  const b=$('#forgot');b.disabled=true;
+  const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+  b.disabled=false;
+  if(error)return aMsg(arErr(error));
+  aMsg('أرسلنا رابط تغيير كلمة المرور على إيميلك. افتحه من نفس هالمتصفح.',true)};
+function pwForm(){return`<h3>كلمة مرور جديدة</h3><p class="mut" style="margin:0">اكتب كلمة المرور الجديدة لحسابك</p><form id="fPw" novalidate><label for="np">كلمة المرور الجديدة</label><input id="np" type="password" autocomplete="new-password" dir="ltr" minlength="6"><div class="foot"><button class="btn">حفظ</button></div><div id="pMsg" class="msg hide"></div></form>`}
+async function logout(){await sb.auth.signOut();location.hash='';boot()}
+$('#out').onclick=logout;$('#out2').onclick=logout;
+
+/* ===== إنشاء الشركة ===== */
+$('#fCo').onsubmit=async ev=>{ev.preventDefault();const ar=$('#cAr').value.trim();if(!ar)return;
+  const b=ev.target.querySelector('.btn');b.disabled=true;
+  const {error}=await sb.rpc('create_company',{p_name_ar:ar,p_name_en:$('#cEn').value.trim()||null});
+  b.disabled=false;
+  if(error){const e=$('#cMsg');e.textContent=arErr(error);e.classList.remove('hide');return}
+  toast('تم إنشاء الشركة 🎉');boot()};
+
+/* ===== التشغيل ===== */
+async function boot(){
+  const {data:{session}}=await sb.auth.getSession();
+  user=session?.user||null;
+  if(!user){show('auth');return}
+  let r=await sb.from('profiles').select('*').eq('id',user.id).maybeSingle();
+  me=r.data;
+  if(!me){show('auth');aMsg('ما لقينا ملفك. سجّل خروج وأنشئ حساب جديد.');return}
+  if(!me.company_id){show('setup');return}
+  show('app');
+  const [c,t,ru]=await Promise.all([
+    sb.from('companies').select('*').eq('id',me.company_id).single(),
+    sb.from('leave_types').select('*').order('name_ar'),
+    sb.from('saudization_rules').select('*').order('id')]);
+  co=c.data;types=t.data||[];rules=ru.data||[];
+  $('#coName').textContent=co?.name_ar||'';
+  $('#who').innerHTML=esc(me.full_name||user.email)+'<span>'+esc(ROLE[me.role]||'')+'</span>';
+  const d=new Date();$('#today').innerHTML='<b>'+esc(GR.format(d))+'</b><span>'+esc(HJ.format(d))+'</span>';
+  const tabs=[['home','الرئيسية'],['employees','الموظفون'],['leaves','الإجازات'],['tawteen','التوطين']].filter(x=>me.role!=='employee'||['home','leaves'].includes(x[0]));
+  $('#nav').innerHTML=tabs.map(x=>`<a href="#${x[0]}" data-k="${x[0]}">${x[1]}</a>`).join('');
+  await loadData();route();
+}
+async function loadData(){
+  const q=[
+    sb.from('employees').select('*').order('full_name_ar'),
+    sb.from('leave_requests').select('*,employees(full_name_ar),leave_types(name_ar,code,max_days)').order('created_at',{ascending:false}),
+    sb.from('leave_balances').select('*').order('full_name_ar'),
+    sb.from('saudization_by_profession').select('*')];
+  const [e,l,b,s]=await Promise.all(q);
+  for(const x of [e,l,b,s])if(x.error)toast(arErr(x.error));
+  emps=e.data||[];leaves=l.data||[];bal=b.data||[];saud=s.data||[];
+}
+function route(){
+  let k=location.hash.slice(1)||'home';
+  const ok=[...document.querySelectorAll('#nav a')].map(a=>a.dataset.k);
+  if(!ok.includes(k))k='home';
+  for(const a of document.querySelectorAll('#nav a'))a.classList.toggle('on',a.dataset.k===k);
+  $('#view').innerHTML=({home:vHome,employees:vEmps,leaves:vLeaves,tawteen:vTaw}[k])();
+  window.scrollTo(0,0);
+}
+addEventListener('hashchange',()=>{if(me?.company_id)route()});
+async function refresh(){await loadData();route()}
+
+/* ===== الحسابات ===== */
+const active=()=>emps.filter(e=>e.status!=='منتهي الخدمة');
+const onLeaveToday=()=>{const t=today();return leaves.filter(l=>l.status==='approved'&&l.start_date<=t&&l.end_date>=t)};
+function sStat(r){
+  if(r.required_pct==null)return['ما فيه قرار مسجّل',''];
+  if(r.effective_from&&r.effective_from>today()&&r.saudis_needed>0)return['يبدأ '+fD(r.effective_from)+' · تحتاج '+r.saudis_needed,'blue'];
+  if(r.min_headcount&&r.total<r.min_headcount)return['لا ينطبق (أقل من '+r.min_headcount+')',''];
+  if(r.saudis_needed>0)return['تحتاج '+r.saudis_needed+' سعودي','bad'];
+  return['ملتزم','ok']}
+
+/* ===== الرئيسية ===== */
+function vHome(){
+  if(me.role==='employee')return vMyHome();
+  const a=active(),sa=a.filter(e=>e.is_saudi).length,pend=leaves.filter(l=>l.status==='pending');
+  const pct=a.length?Math.round(100*sa/a.length):0;
+  const h=new Date().getHours(),hi=h<12?'صباح الخير':'مساء الخير';
+  let out=`<h1 class="pg">${hi}، ${esc((me.full_name||'').split(' ')[0])}</h1><p class="sub">ملخص ${esc(co?.name_ar)} اليوم</p>`;
+  if(!emps.length)return out+`<div class="card empty"><b>ابدأ بإضافة موظفينك</b>أضفهم واحد واحد، أو ارفع ملف Excel فيه كل الموظفين.<div class="row" style="justify-content:center;margin-top:16px"><button class="btn" data-act="addEmp">إضافة موظف</button><button class="btn ghost" data-act="import">استيراد من Excel</button></div></div>`;
+  out+=`<div class="kpis">
+    <div class="kpi"><small>الموظفون على رأس العمل</small><b>${num(a.length)}</b></div>
+    <div class="kpi"><small>نسبة السعوديين</small><b>${pct}%</b><small>${sa} من ${a.length}</small></div>
+    <div class="kpi"><small>طلبات إجازة معلّقة</small><b style="color:${pend.length?'var(--warn)':'inherit'}">${pend.length}</b></div>
+    <div class="kpi"><small>في إجازة اليوم</small><b>${onLeaveToday().length}</b></div></div>`;
+  out+=`<div class="grid2"><div class="card"><h2>طلبات تنتظر قرارك <a href="#leaves" class="mut" style="font-size:13px;font-weight:500">كل الطلبات</a></h2>${pend.length?leaveTable(pend.slice(0,6),true):'<div class="empty">ما فيه طلبات معلّقة 👌</div>'}</div>
+    <div class="card"><h2>التوطين حسب المهنة <a href="#tawteen" class="mut" style="font-size:13px;font-weight:500">التفاصيل</a></h2>${tawList(saud.slice(0,5))}</div></div>`;
+  return out}
+function vMyHome(){
+  const b=bal.find(x=>x.employee_id===me.employee_id);
+  const mine=leaves.filter(l=>l.employee_id===me.employee_id);
+  if(!me.employee_id)return`<h1 class="pg">أهلاً ${esc(me.full_name||'')}</h1><div class="card empty"><b>حسابك ما ارتبط بملف موظف للحين</b>اطلب من الموارد البشرية يربطون إيميلك بملفك.</div>`;
+  return`<h1 class="pg">أهلاً ${esc((me.full_name||'').split(' ')[0])}</h1><p class="sub">رصيدك وطلباتك</p>
+  <div class="kpis"><div class="kpi"><small>رصيد الإجازة السنوية</small><b>${b?num(Math.max(0,b.accrued-b.taken)):'—'}</b><small>يوم متاح الحين</small></div>
+  <div class="kpi"><small>استحقاقك السنوي</small><b>${b?b.yearly_entitlement:'—'}</b><small>يوم</small></div>
+  <div class="kpi"><small>المأخوذ هالسنة</small><b>${b?b.taken:0}</b></div>
+  <div class="kpi"><small>طلبات معلّقة</small><b>${mine.filter(l=>l.status==='pending').length}</b></div></div>
+  <div class="card"><h2>طلباتي <button class="btn sm" data-act="newLeave">طلب إجازة</button></h2>${mine.length?leaveTable(mine,false):'<div class="empty">ما عندك طلبات</div>'}</div>`}
+
+/* ===== الموظفون ===== */
+let eq='';
+function vEmps(){
+  const list=emps;
+  return`<h1 class="pg">الموظفون</h1><p class="sub">${num(active().length)} على رأس العمل · ${num(emps.length)} إجمالي</p>
+  <div class="row" style="margin-bottom:14px"><div style="flex:1;min-width:200px"><input id="eq" placeholder="ابحث بالاسم أو الرقم أو المسمى" value="${esc(eq)}" aria-label="بحث"></div><button class="btn" data-act="addEmp">إضافة موظف</button><button class="btn ghost" data-act="import">استيراد Excel</button></div>
+  <div class="card">${list.length?`<table class="stack"><thead><tr><th>الاسم</th><th>المسمى</th><th>المهنة</th><th>الجنسية</th><th>تاريخ التعيين</th><th>الحالة</th></tr></thead><tbody>${list.map(e=>`<tr class="click${eq&&!JSON.stringify(e).toLowerCase().includes(eq.toLowerCase())?' hide':''}" data-emp="${esc(e.id)}"><td><b>${esc(e.full_name_ar)}</b>${e.employee_no?` <span class="mut">#${esc(e.employee_no)}</span>`:''}</td><td>${esc(e.job_title||'—')}</td><td>${esc(e.occupation_group||'—')}</td><td>${esc(e.nationality)}</td><td>${fD(e.hire_date)}</td><td><span class="pill ${e.status==='منتهي الخدمة'?'':e.status==='على رأس العمل'?'ok':'warn'}">${esc(e.status)}</span></td></tr>`).join('')}</tbody></table>`:'<div class="empty"><b>ما فيه موظفين</b>أضف أول موظف أو استورد ملف Excel.</div>'}</div>`}
+
+function empForm(e){
+  e=e||{nationality:'سعودي',status:'على رأس العمل',hire_date:today()};
+  const opt=(arr,v)=>arr.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');
+  const groups=[...new Set(rules.map(r=>r.occupation_group))];
+  const isNew=!e.id;
+  return`<h3>${isNew?'إضافة موظف':'ملف '+esc(e.full_name_ar)}</h3><p class="mut" style="margin:0">الحقول اللي عليها * إلزامية</p>
+  <form id="fEmp" novalidate><div class="f2">
+   <div><label for="e1">الاسم بالعربي *</label><input id="e1" name="full_name_ar" required value="${esc(e.full_name_ar)}"></div>
+   <div><label for="e2">الاسم بالإنجليزي</label><input id="e2" name="full_name_en" dir="ltr" value="${esc(e.full_name_en)}"></div>
+   <div><label for="e3">الرقم الوظيفي</label><input id="e3" name="employee_no" value="${esc(e.employee_no)}"></div>
+   <div><label for="e4">الجنسية *</label><input id="e4" name="nationality" list="nats" value="${esc(e.nationality)}"><datalist id="nats">${['سعودي','مصري','هندي','باكستاني','فلبيني','أردني','سوداني','يمني','بنغلاديشي','سوري'].map(x=>`<option value="${x}">`).join('')}</datalist></div>
+   <div><label for="e5">الجنس</label><select id="e5" name="gender"><option value="">—</option>${opt(['ذكر','أنثى'],e.gender)}</select></div>
+   <div><label for="e6">رقم الهوية / الإقامة</label><input id="e6" name="national_id" inputmode="numeric" dir="ltr" value="${esc(e.national_id)}"></div>
+   <div><label for="e7">انتهاء الهوية</label><input id="e7" name="id_expiry" type="date" value="${esc(e.id_expiry)}"></div>
+   <div><label for="e8">المسمى الوظيفي</label><input id="e8" name="job_title" value="${esc(e.job_title)}"></div>
+   <div><label for="e9">مجموعة المهنة (للتوطين)</label><select id="e9" name="occupation_group"><option value="">أخرى / بدون</option>${opt(groups,e.occupation_group)}</select></div>
+   <div><label for="e10">تاريخ التعيين *</label><input id="e10" name="hire_date" type="date" required value="${esc(e.hire_date)}"></div>
+   <div><label for="e11">نهاية العقد</label><input id="e11" name="contract_end" type="date" value="${esc(e.contract_end)}"></div>
+   <div><label for="e12">الراتب الأساسي</label><input id="e12" name="basic_salary" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(e.basic_salary)}"></div>
+   <div><label for="e13">الجوال</label><input id="e13" name="phone" type="tel" dir="ltr" value="${esc(e.phone)}"></div>
+   <div><label for="e14">الإيميل</label><input id="e14" name="email" type="email" dir="ltr" value="${esc(e.email)}"></div>
+   <div><label for="e15">الحالة</label><select id="e15" name="status">${opt(STATUS,e.status)}</select></div>
+  </div>
+  <div class="foot"><button class="btn">حفظ</button><button type="button" class="btn ghost" data-act="close">إلغاء</button>${isNew?'':`<button type="button" class="btn bad" data-act="delEmp" data-id="${esc(e.id)}">حذف</button>`}</div>
+  <div id="eMsg" class="msg hide"></div></form>
+  ${isNew||me.role!=='hr_admin'?'':`<div class="sec"><label style="font-size:15px;color:var(--ink);font-weight:600">ربط حساب دخول للموظف</label><p class="mut" style="margin:0;font-size:13px">خلّ الموظف يسوي حساب جديد في HUMIQ بإيميله، بعدها اكتب إيميله هنا واضغط ربط.</p>
+  <form id="fLink" class="row" style="margin-top:8px" novalidate><div style="flex:2;min-width:180px"><input id="lE" type="email" dir="ltr" placeholder="email@company.com" value="${esc(e.email)}" aria-label="إيميل الحساب"></div><div style="flex:1;min-width:130px"><select id="lR" aria-label="الصلاحية"><option value="employee">موظف</option><option value="manager">مدير</option><option value="hr_admin">موارد بشرية</option></select></div><button class="btn lo" data-id="${esc(e.id)}">ربط</button></form></div>`}`}
+
+async function saveEmp(form,id){
+  const fd=new FormData(form),o={};
+  for(const [k,v] of fd)o[k]=String(v).trim()||null;
+  if(!o.full_name_ar||!o.hire_date||!o.nationality){const m=$('#eMsg');m.textContent='عبّ الاسم والجنسية وتاريخ التعيين';m.classList.remove('hide');return}
+  o.is_saudi=isSaudi(o.nationality);
+  o.basic_salary=o.basic_salary==null?null:Number(o.basic_salary);
+  const r=id?await sb.from('employees').update(o).eq('id',id):await sb.from('employees').insert({...o,company_id:me.company_id});
+  if(r.error){const m=$('#eMsg');m.textContent=arErr(r.error);m.classList.remove('hide');return}
+  closeM();toast(id?'تم حفظ التعديل':'تمت إضافة الموظف');refresh()}
+
+/* ===== استيراد Excel ===== */
+const MAP={full_name_ar:['الاسم','الاسم بالعربي','الاسم الكامل','اسم الموظف','name'],full_name_en:['الاسم بالإنجليزي','english name'],employee_no:['الرقم الوظيفي','رقم الموظف','id'],nationality:['الجنسية','nationality'],gender:['الجنس','gender'],national_id:['رقم الهوية','الهوية','رقم الإقامة','الهوية / الإقامة'],job_title:['المسمى الوظيفي','المسمى','الوظيفة','job title'],occupation_group:['مجموعة المهنة','المهنة'],hire_date:['تاريخ التعيين','تاريخ المباشرة','hire date'],basic_salary:['الراتب الأساسي','الراتب','salary'],phone:['الجوال','رقم الجوال','phone'],email:['الإيميل','البريد','البريد الإلكتروني','email']};
+let XL=null;
+function loadXL(){return XL||(XL=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=()=>ok(window.XLSX);s.onerror=()=>{XL=null;no(new Error('ما قدرنا نحمّل قارئ Excel'))};document.head.appendChild(s)}))}
+function importForm(){return`<h3>استيراد الموظفين من Excel</h3>
+  <p class="mut" style="margin:4px 0 0">الصف الأول لازم يكون عناوين الأعمدة. الأعمدة المعروفة: الاسم، الجنسية، الجنس، رقم الهوية، المسمى الوظيفي، مجموعة المهنة، تاريخ التعيين، الراتب الأساسي، الجوال، الإيميل، الرقم الوظيفي.</p>
+  <div class="row" style="margin-top:14px"><button class="btn ghost sm" data-act="tpl">تحميل قالب جاهز</button></div>
+  <label for="xf">اختر الملف (xlsx أو csv)</label><input id="xf" type="file" accept=".xlsx,.xls,.csv">
+  <div id="xPrev"></div>
+  <div class="foot"><button class="btn" id="xGo" disabled data-act="doImport">استيراد</button><button class="btn ghost" data-act="close">إلغاء</button></div>`}
+let pending=[];
+async function readXL(file){
+  const box=$('#xPrev');box.innerHTML='<p class="mut">جاري القراءة…</p>';
+  try{const X=await loadXL();const wb=X.read(await file.arrayBuffer(),{cellDates:true});
+    const rows=X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});
+    const norm=s=>String(s).trim().toLowerCase();
+    const groups=new Set(rules.map(r=>r.occupation_group));
+    pending=rows.map(r=>{const o={};for(const [k,names] of Object.entries(MAP)){const key=Object.keys(r).find(h=>names.map(norm).includes(norm(h)));let v=key!=null?r[key]:'';
+        if(v instanceof Date)v=iso(v);else v=String(v).trim();o[k]=v||null}
+      if(o.hire_date&&!/^\d{4}-\d{2}-\d{2}$/.test(o.hire_date)){const m=o.hire_date.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);o.hire_date=m?`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`:null}
+      o.nationality=o.nationality||'سعودي';o.is_saudi=isSaudi(o.nationality);
+      if(o.gender&&!['ذكر','أنثى'].includes(o.gender))o.gender=/^(f|female|انثى|أنثى)$/i.test(o.gender)?'أنثى':/^(m|male|ذكر)$/i.test(o.gender)?'ذكر':null;
+      if(o.occupation_group&&!groups.has(o.occupation_group))o.occupation_group=null;
+      o.basic_salary=o.basic_salary?Number(String(o.basic_salary).replace(/[^\d.]/g,''))||null:null;
+      o.hire_date=o.hire_date||today();o.company_id=me.company_id;return o}).filter(o=>o.full_name_ar);
+    box.innerHTML=pending.length?`<p><b>${pending.length}</b> موظف جاهز للاستيراد</p><div style="max-height:220px;overflow:auto"><table><thead><tr><th>الاسم</th><th>الجنسية</th><th>المسمى</th><th>التعيين</th></tr></thead><tbody>${pending.slice(0,50).map(o=>`<tr><td>${esc(o.full_name_ar)}</td><td>${esc(o.nationality)}</td><td>${esc(o.job_title||'—')}</td><td>${esc(o.hire_date)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="msg">ما لقينا عمود "الاسم" أو الملف فاضي.</p>';
+    $('#xGo').disabled=!pending.length;
+  }catch(e){box.innerHTML='<p class="msg">'+esc(arErr(e))+'</p>'}}
+async function doImport(){const b=$('#xGo');b.disabled=true;b.textContent='جاري الاستيراد…';
+  const {error}=await sb.from('employees').insert(pending);
+  if(error){b.disabled=false;b.textContent='استيراد';$('#xPrev').insertAdjacentHTML('beforeend','<p class="msg">'+esc(arErr(error))+'</p>');return}
+  closeM();toast('تم استيراد '+pending.length+' موظف');pending=[];refresh()}
+async function tpl(){try{const X=await loadXL();const ws=X.utils.aoa_to_sheet([['الاسم','الجنسية','الجنس','رقم الهوية','المسمى الوظيفي','مجموعة المهنة','تاريخ التعيين','الراتب الأساسي','الجوال','الإيميل','الرقم الوظيفي'],['محمد أحمد','سعودي','ذكر','1012345678','أخصائي مبيعات','المبيعات','2024-03-01',6000,'0500000000','m@company.com','1001']]);const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,'الموظفون');X.writeFile(wb,'HUMIQ-employees-template.xlsx')}catch(e){toast(arErr(e))}}
+
+/* ===== الإجازات ===== */
+function leaveTable(list,act){
+  const canDecide=me.role!=='employee';
+  return`<table class="stack"><thead><tr><th>الموظف</th><th>النوع</th><th>من</th><th>إلى</th><th>الأيام</th><th>الحالة</th>${act?'<th></th>':''}</tr></thead><tbody>${list.map(l=>{const s=LS[l.status]||[l.status,''];
+    const btns=l.status==='pending'?(canDecide?`<button class="btn ok sm" data-act="dec" data-s="approved" data-id="${esc(l.id)}">اعتماد</button> <button class="btn bad sm" data-act="dec" data-s="rejected" data-id="${esc(l.id)}">رفض</button>`:l.employee_id===me.employee_id?`<button class="btn ghost sm" data-act="dec" data-s="cancelled" data-id="${esc(l.id)}">إلغاء</button>`:''):'';
+    return`<tr><td><b>${esc(l.employees?.full_name_ar||'')}</b>${l.reason?`<div class="mut" style="font-size:12px">${esc(l.reason)}</div>`:''}</td><td>${esc(l.leave_types?.name_ar||'')}</td><td>${fD(l.start_date)}</td><td>${fD(l.end_date)}</td><td>${l.days}</td><td><span class="pill ${s[1]}">${s[0]}</span></td>${act?`<td style="white-space:nowrap">${btns}</td>`:''}</tr>`}).join('')}</tbody></table>`}
+function vLeaves(){
+  const F=[['pending','معلّقة'],['approved','معتمدة'],['rejected','مرفوضة'],['all','الكل']];
+  const list=leaves.filter(l=>lf==='all'||l.status===lf);
+  const bals=me.role==='employee'?bal.filter(b=>b.employee_id===me.employee_id):bal;
+  return`<h1 class="pg">الإجازات</h1><p class="sub">الطلبات والأرصدة حسب نظام العمل السعودي</p>
+  <div class="row" style="margin-bottom:12px"><button class="btn" data-act="newLeave">طلب إجازة</button></div>
+  <div class="chips">${F.map(f=>`<button data-lf="${f[0]}" class="${lf===f[0]?'on':''}">${f[1]} (${f[0]==='all'?leaves.length:leaves.filter(l=>l.status===f[0]).length})</button>`).join('')}</div>
+  <div class="card">${list.length?leaveTable(list,true):'<div class="empty">ما فيه طلبات هنا</div>'}</div>
+  <div class="card" style="margin-top:16px"><h2>أرصدة الإجازة السنوية ${new Date().getFullYear()}</h2>
+  ${bals.length?`<table class="stack"><thead><tr><th>الموظف</th><th>الاستحقاق السنوي</th><th>المستحق حتى الآن</th><th>المأخوذ</th><th>المتبقي</th></tr></thead><tbody>${bals.map(b=>`<tr><td><b>${esc(b.full_name_ar)}</b></td><td>${b.yearly_entitlement} يوم</td><td>${b.accrued}</td><td>${b.taken}</td><td><b>${Math.round((b.accrued-b.taken)*10)/10}</b></td></tr>`).join('')}</tbody></table>
+  <p class="mut" style="font-size:12px;margin:10px 0 0">21 يوم بالسنة، و30 يوم بعد إكمال 5 سنوات خدمة. الرصيد يتراكم شهرياً.</p>`:'<div class="empty">ما فيه أرصدة</div>'}</div>`}
+function leaveForm(){
+  const mine=me.role==='employee';
+  if(mine&&!me.employee_id)return`<h3>طلب إجازة</h3><p>حسابك ما ارتبط بملف موظف. اطلب من الموارد البشرية يربطونه.</p><div class="foot"><button class="btn ghost" data-act="close">إغلاق</button></div>`;
+  const list=active();
+  return`<h3>طلب إجازة</h3><form id="fLeave" novalidate>
+  ${mine?'':`<label for="l1">الموظف</label><select id="l1" name="employee_id" required><option value="">اختر الموظف</option>${list.map(e=>`<option value="${esc(e.id)}">${esc(e.full_name_ar)}</option>`).join('')}</select>`}
+  <label for="l2">نوع الإجازة</label><select id="l2" name="leave_type_id" required>${types.map(t=>`<option value="${esc(t.id)}">${esc(t.name_ar)}${t.max_days?' (حتى '+t.max_days+' يوم)':''}</option>`).join('')}</select>
+  <div class="f2"><div><label for="l3">من</label><input id="l3" name="start_date" type="date" required value="${today()}"></div><div><label for="l4">إلى</label><input id="l4" name="end_date" type="date" required value="${today()}"></div></div>
+  <label for="l5">السبب (اختياري)</label><textarea id="l5" name="reason" rows="2"></textarea>
+  <p id="lInfo" class="mut" style="font-size:13px;margin:10px 0 0"></p>
+  <div class="foot"><button class="btn">إرسال الطلب</button><button type="button" class="btn ghost" data-act="close">إلغاء</button></div><div id="lMsg" class="msg hide"></div></form>`}
+function leaveInfo(){
+  const f=$('#fLeave');if(!f)return;
+  const s=f.start_date.value,e=f.end_date.value,emp=f.employee_id?f.employee_id.value:me.employee_id,t=types.find(x=>x.id===f.leave_type_id.value);
+  let txt='';
+  if(s&&e){const d=Math.round((pDate(e)-pDate(s))/864e5)+1;txt=d>0?`المدة: ${d} يوم`:'تاريخ النهاية قبل البداية';
+    if(t?.code==='annual'&&emp){const b=bal.find(x=>x.employee_id===emp);if(b){const left=Math.round((b.accrued-b.taken)*10)/10;txt+=` · الرصيد المتاح: ${left} يوم`+(d>left?' ⚠️ أكثر من الرصيد':'')}}
+    if(t?.max_days&&d>t.max_days)txt+=` · ⚠️ الحد الأعلى ${t.max_days} يوم`}
+  $('#lInfo').textContent=txt}
+async function saveLeave(form){
+  const o={company_id:me.company_id,employee_id:form.employee_id?form.employee_id.value:me.employee_id,leave_type_id:form.leave_type_id.value,start_date:form.start_date.value,end_date:form.end_date.value,reason:form.reason.value.trim()||null};
+  const m=$('#lMsg');
+  if(!o.employee_id||!o.start_date||!o.end_date){m.textContent='اختر الموظف والتواريخ';m.classList.remove('hide');return}
+  if(o.end_date<o.start_date){m.textContent='تاريخ النهاية لازم يكون بعد البداية';m.classList.remove('hide');return}
+  const {error}=await sb.from('leave_requests').insert(o);
+  if(error){m.textContent=arErr(error);m.classList.remove('hide');return}
+  closeM();toast('تم إرسال الطلب');lf='pending';refresh()}
+async function decide(id,s){
+  const o={status:s};if(s!=='cancelled'){o.decided_by=user.id;o.decided_at=new Date().toISOString()}
+  const {error}=await sb.from('leave_requests').update(o).eq('id',id);
+  if(error)return toast(arErr(error));
+  toast({approved:'تم الاعتماد',rejected:'تم الرفض',cancelled:'تم إلغاء الطلب'}[s]);refresh()}
+
+/* ===== التوطين ===== */
+function tawList(list){
+  if(!list.length)return'<div class="empty">حدّد "مجموعة المهنة" في ملفات الموظفين عشان نحسب نسب التوطين.</div>';
+  return`<div class="tw">${list.map(r=>{const st=sStat(r),c={ok:'var(--ok)',bad:'var(--bad)',blue:'var(--blue)'}[st[1]]||'#94A3B8';
+    return`<div class="it"><div class="h"><b>${esc(r.occupation_group)}</b><span class="pill ${st[1]}">${esc(st[0])}</span></div>
+    <div class="bar"><i style="width:${Math.min(100,r.current_pct)}%;background:${c}"></i>${r.required_pct!=null?`<u style="inset-inline-start:${r.required_pct}%"></u>`:''}</div>
+    <div class="mut" style="font-size:13px">${r.saudis} سعودي من ${r.total} · الحالية ${r.current_pct}%${r.required_pct!=null?' · المطلوبة '+Number(r.required_pct)+'%':''}${r.min_wage?' · الحد الأدنى للأجر '+num(r.min_wage):''}</div></div>`}).join('')}</div>`}
+function vTaw(){
+  const a=active(),sa=a.filter(e=>e.is_saudi).length,no=a.filter(e=>!e.occupation_group).length;
+  const need=saud.reduce((s,r)=>s+(sStat(r)[1]==='bad'?r.saudis_needed:0),0);
+  return`<h1 class="pg">التوطين حسب المهنة</h1><p class="sub">نراقب نسبتك في كل مهنة عليها قرار توطين</p>
+  <div class="kpis"><div class="kpi"><small>النسبة العامة</small><b>${a.length?Math.round(100*sa/a.length):0}%</b></div>
+  <div class="kpi"><small>مهن مراقبة</small><b>${saud.length}</b></div>
+  <div class="kpi"><small>سعوديين ناقصين الحين</small><b style="color:${need?'var(--bad)':'inherit'}">${need}</b></div>
+  <div class="kpi"><small>موظفين بدون مهنة محددة</small><b>${no}</b></div></div>
+  <div class="card">${tawList(saud)}</div>
+  <p class="mut" style="font-size:12px;margin-top:12px">الخط الأسود على الشريط هو النسبة المطلوبة. النسب مأخوذة من قرارات وزارة الموارد البشرية المسجّلة في النظام؛ راجع القرار الرسمي قبل أي قرار توظيف.</p>`}
+
+/* ===== النوافذ والأحداث ===== */
+function openM(h){$('#mIn').innerHTML=h;$('#modal').classList.remove('hide');document.body.style.overflow='hidden';const f=$('#mIn input,#mIn select');f&&f.focus({preventScroll:true})}
+function closeM(){$('#modal').classList.add('hide');document.body.style.overflow=''}
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeM()});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeM()});
+
+document.addEventListener('click',async e=>{
+  const lfB=e.target.closest('[data-lf]');if(lfB){lf=lfB.dataset.lf;route();return}
+  const row=e.target.closest('[data-emp]');if(row){const em=emps.find(x=>x.id===row.dataset.emp);if(em)openM(empForm(em));return}
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const a=b.dataset.act;
+  if(a==='close')closeM();
+  else if(a==='addEmp')openM(empForm());
+  else if(a==='import')openM(importForm());
+  else if(a==='tpl')tpl();
+  else if(a==='doImport')doImport();
+  else if(a==='newLeave'){openM(leaveForm());leaveInfo()}
+  else if(a==='dec'){b.disabled=true;await decide(b.dataset.id,b.dataset.s)}
+  else if(a==='delEmp'){if(b.dataset.sure){const {error}=await sb.from('employees').delete().eq('id',b.dataset.id);if(error)return toast(arErr(error));closeM();toast('تم حذف الموظف');refresh()}else{b.dataset.sure='1';b.textContent='متأكد؟ اضغط مرة ثانية'}}
+});
+document.addEventListener('submit',async e=>{
+  const f=e.target;
+  if(f.id==='fEmp'){e.preventDefault();const id=f.parentElement.querySelector('[data-act=delEmp]')?.dataset.id;saveEmp(f,id)}
+  else if(f.id==='fLeave'){e.preventDefault();saveLeave(f)}
+  else if(f.id==='fPw'){e.preventDefault();const pw=$('#np').value,m=$('#pMsg');
+    if(pw.length<6){m.textContent='كلمة المرور لازم تكون 6 أحرف أو أكثر';m.classList.remove('hide');return}
+    const {error}=await sb.auth.updateUser({password:pw});
+    if(error){m.textContent=arErr(error);m.classList.remove('hide');return}
+    closeM();toast('تم تغيير كلمة المرور ✅');boot()}
+  else if(f.id==='fLink'){e.preventDefault();const id=f.querySelector('button').dataset.id,email=$('#lE').value.trim();if(!email)return toast('اكتب الإيميل');
+    const {error}=await sb.rpc('link_user',{p_email:email,p_employee:id,p_role:$('#lR').value});
+    toast(error?arErr(error):'تم ربط الحساب ✅')}
+});
+document.addEventListener('input',e=>{if(e.target.id==='eq'){eq=e.target.value;const q=eq.toLowerCase();for(const r of document.querySelectorAll('tr[data-emp]'))r.classList.toggle('hide',!!q&&!r.textContent.toLowerCase().includes(q))}});
+document.addEventListener('change',e=>{if(e.target.id==='xf'&&e.target.files[0])readXL(e.target.files[0]);if(e.target.closest('#fLeave'))leaveInfo()});
+
+sb.auth.onAuthStateChange((ev,ses)=>{if(ev==='PASSWORD_RECOVERY'){setTimeout(()=>openM(pwForm()),300);return}const id=ses?.user?.id||null;if((ev==='SIGNED_IN'||ev==='SIGNED_OUT')&&id!==(user?.id||null))setTimeout(boot,0)});
+boot();
+}
+</script>
+</body>
+</html>

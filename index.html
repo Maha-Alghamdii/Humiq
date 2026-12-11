@@ -41,6 +41,7 @@ a{color:inherit}
 .tabs button{flex:1;border:0;background:none;padding:10px;border-radius:9px;font-weight:600;cursor:pointer;color:var(--mut)}
 .tabs button.on{background:#fff;color:var(--bar);box-shadow:0 1px 3px #0002}
 .msg{margin-top:12px;font-size:14px;padding:10px 12px;border-radius:10px;background:#FEF2F2;color:var(--bad)}
+.lnk{display:block;margin:14px auto 0;background:none;border:0;color:var(--blue);font-weight:600;cursor:pointer;padding:8px;min-height:40px}
 .msg.good{background:#F0FDF4;color:var(--ok)}
 .wm{display:inline-flex;align-items:center;gap:2px;font:800 30px/1 Inter,sans-serif;letter-spacing:.5px;direction:ltr}
 .wm svg{width:34px;height:34px}
@@ -57,6 +58,7 @@ a{color:inherit}
       <label for="aEmail">الإيميل</label><input id="aEmail" type="email" autocomplete="email" dir="ltr" required>
       <label for="aPass">كلمة المرور</label><input id="aPass" type="password" autocomplete="current-password" dir="ltr" required minlength="6">
       <button class="btn" id="aGo" style="width:100%;margin-top:18px">دخول</button>
+      <button type="button" class="lnk" id="forgot">نسيت كلمة المرور؟</button>
       <div id="aMsg" class="msg hide"></div>
     </form>
   </div>
@@ -171,7 +173,7 @@ let user=null,me=null,co=null,types=[],rules=[],emps=[],leaves=[],bal=[],saud=[]
 
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.remove('hide');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.add('hide'),3200)}
 function arErr(e){const m=(e&&e.message)||String(e);
-  if(/Invalid login/i.test(m))return'الإيميل أو كلمة المرور غير صحيحة';
+  if(/Invalid login/i.test(m))return'الإيميل أو كلمة المرور غير صحيحة. إذا نسيتها اضغط "نسيت كلمة المرور" تحت';
   if(/already registered/i.test(m))return'هذا الإيميل مسجّل من قبل، سجّل دخول';
   if(/at least 6/i.test(m))return'كلمة المرور لازم تكون 6 أحرف أو أكثر';
   if(/Email not confirmed/i.test(m))return'لازم تأكد إيميلك أولاً من الرسالة اللي وصلتك';
@@ -183,7 +185,7 @@ function show(id){for(const s of ['auth','setup','app'])$('#'+s).classList.toggl
 
 /* ===== الدخول والتسجيل ===== */
 let mode='in';
-function setMode(m){mode=m;$('#tIn').classList.toggle('on',m==='in');$('#tUp').classList.toggle('on',m==='up');$('#nameRow').classList.toggle('hide',m==='in');$('#aGo').textContent=m==='in'?'دخول':'إنشاء الحساب';$('#aPass').autocomplete=m==='in'?'current-password':'new-password';$('#aMsg').classList.add('hide')}
+function setMode(m){mode=m;$('#tIn').classList.toggle('on',m==='in');$('#tUp').classList.toggle('on',m==='up');$('#nameRow').classList.toggle('hide',m==='in');$('#aGo').textContent=m==='in'?'دخول':'إنشاء الحساب';$('#aPass').autocomplete=m==='in'?'current-password':'new-password';$('#forgot').classList.toggle('hide',m!=='in');$('#aMsg').classList.add('hide')}
 $('#tIn').onclick=()=>setMode('in');$('#tUp').onclick=()=>setMode('up');
 function aMsg(t,good){const e=$('#aMsg');e.textContent=t;e.className='msg'+(good?' good':'')}
 $('#fAuth').onsubmit=async ev=>{ev.preventDefault();const email=$('#aEmail').value.trim(),password=$('#aPass').value,b=$('#aGo');
@@ -195,6 +197,14 @@ $('#fAuth').onsubmit=async ev=>{ev.preventDefault();const email=$('#aEmail').val
       if(!data.session){aMsg('انشأنا حسابك. افتح الإيميل واضغط رابط التأكيد، وبعدها سجّل دخول.',true);setMode('in');b.disabled=false;return}}
   }catch(e){aMsg(arErr(e))}
   b.disabled=false};
+$('#forgot').onclick=async()=>{const email=$('#aEmail').value.trim();
+  if(!email)return aMsg('اكتب إيميلك في خانة الإيميل فوق، وبعدها اضغط "نسيت كلمة المرور" مرة ثانية');
+  const b=$('#forgot');b.disabled=true;
+  const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+  b.disabled=false;
+  if(error)return aMsg(arErr(error));
+  aMsg('أرسلنا رابط تغيير كلمة المرور على إيميلك. افتحه من نفس هالمتصفح.',true)};
+function pwForm(){return`<h3>كلمة مرور جديدة</h3><p class="mut" style="margin:0">اكتب كلمة المرور الجديدة لحسابك</p><form id="fPw" novalidate><label for="np">كلمة المرور الجديدة</label><input id="np" type="password" autocomplete="new-password" dir="ltr" minlength="6"><div class="foot"><button class="btn">حفظ</button></div><div id="pMsg" class="msg hide"></div></form>`}
 async function logout(){await sb.auth.signOut();location.hash='';boot()}
 $('#out').onclick=logout;$('#out2').onclick=logout;
 
@@ -458,6 +468,11 @@ document.addEventListener('submit',async e=>{
   const f=e.target;
   if(f.id==='fEmp'){e.preventDefault();const id=f.parentElement.querySelector('[data-act=delEmp]')?.dataset.id;saveEmp(f,id)}
   else if(f.id==='fLeave'){e.preventDefault();saveLeave(f)}
+  else if(f.id==='fPw'){e.preventDefault();const pw=$('#np').value,m=$('#pMsg');
+    if(pw.length<6){m.textContent='كلمة المرور لازم تكون 6 أحرف أو أكثر';m.classList.remove('hide');return}
+    const {error}=await sb.auth.updateUser({password:pw});
+    if(error){m.textContent=arErr(error);m.classList.remove('hide');return}
+    closeM();toast('تم تغيير كلمة المرور ✅');boot()}
   else if(f.id==='fLink'){e.preventDefault();const id=f.querySelector('button').dataset.id,email=$('#lE').value.trim();if(!email)return toast('اكتب الإيميل');
     const {error}=await sb.rpc('link_user',{p_email:email,p_employee:id,p_role:$('#lR').value});
     toast(error?arErr(error):'تم ربط الحساب ✅')}
@@ -465,7 +480,7 @@ document.addEventListener('submit',async e=>{
 document.addEventListener('input',e=>{if(e.target.id==='eq'){eq=e.target.value;const q=eq.toLowerCase();for(const r of document.querySelectorAll('tr[data-emp]'))r.classList.toggle('hide',!!q&&!r.textContent.toLowerCase().includes(q))}});
 document.addEventListener('change',e=>{if(e.target.id==='xf'&&e.target.files[0])readXL(e.target.files[0]);if(e.target.closest('#fLeave'))leaveInfo()});
 
-sb.auth.onAuthStateChange((ev,ses)=>{const id=ses?.user?.id||null;if((ev==='SIGNED_IN'||ev==='SIGNED_OUT')&&id!==(user?.id||null))setTimeout(boot,0)});
+sb.auth.onAuthStateChange((ev,ses)=>{if(ev==='PASSWORD_RECOVERY'){setTimeout(()=>openM(pwForm()),300);return}const id=ses?.user?.id||null;if((ev==='SIGNED_IN'||ev==='SIGNED_OUT')&&id!==(user?.id||null))setTimeout(boot,0)});
 boot();
 }
 </script>
